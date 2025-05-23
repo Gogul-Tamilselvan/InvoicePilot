@@ -41,7 +41,6 @@ try {
       firebaseConfigToUse = JSON.parse(windowConfigString);
     } else if (process.env.NODE_ENV === 'development' && isLocalDevConfigSufficient) {
       console.log("Using local Firebase configuration from NEXT_PUBLIC_ environment variables.");
-      // Construct the config object, ensuring optional fields are handled
       firebaseConfigToUse = {
         apiKey: localDevFirebaseConfig.apiKey,
         authDomain: localDevFirebaseConfig.authDomain,
@@ -61,18 +60,19 @@ try {
       }
 
       if (app) {
-        const localAuthInstance = getAuth(app);
-        // Set persistence to local to keep user signed in
-        setPersistence(localAuthInstance, browserLocalPersistence)
+        auth = getAuth(app); // Assign auth immediately
+        db = getFirestore(app);
+
+        // Attempt to set persistence, but auth object is already available
+        setPersistence(auth, browserLocalPersistence)
           .then(() => {
-            auth = localAuthInstance;
+            // Persistence set successfully
+            console.log("Firebase auth persistence set to local.");
           })
           .catch((persistenceError) => {
-            console.warn("Error setting auth persistence:", persistenceError);
-            // Fallback to default (session) persistence if local fails
-            auth = localAuthInstance;
+            console.warn("Warning: Could not set Firebase auth persistence to local. User session might not persist across browser sessions.", persistenceError);
+            // auth is still valid, just using default (session) persistence or whatever Firebase defaults to if this fails.
           });
-        db = getFirestore(app);
       }
     } else {
       console.warn(
@@ -85,7 +85,6 @@ try {
   }
 } catch (initializationError) {
   console.error("Error initializing Firebase:", initializationError);
-  // Ensure app, auth, db remain null if initialization fails critically
   app = null;
   auth = null;
   db = null;
