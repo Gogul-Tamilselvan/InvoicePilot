@@ -6,13 +6,15 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
+import { Button } from '@/components/ui/button'; // Added import for Button
+import { auth } from '@/config/firebase'; // Added import for auth
 
 interface AuthCheckProps {
   children: ReactNode;
 }
 
 export default function AuthCheck({ children }: AuthCheckProps) {
-  const { user, loading }_ = useAuth();
+  const { user, loading } = useAuth(); // Fixed typo: removed underscore from loading_
   const router = useRouter();
 
   useEffect(() => {
@@ -28,7 +30,7 @@ export default function AuthCheck({ children }: AuthCheckProps) {
     }
   }, [user, loading, router]);
 
-  if (loading || !user && auth) { // Ensure auth is initialized before showing spinner indefinitely
+  if (loading || (!user && auth)) { // Ensure auth is initialized before showing spinner indefinitely
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-background">
         <LoadingSpinner size={64} message="Authenticating..." />
@@ -51,7 +53,3 @@ export default function AuthCheck({ children }: AuthCheckProps) {
 
   return <>{children}</>;
 }
-
-// Need to import auth to check its status
-import { auth } from '@/config/firebase';
-import { Button } from '@/components/ui/button';
