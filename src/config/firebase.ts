@@ -1,3 +1,4 @@
+
 import { initializeApp, getApp, getApps, FirebaseApp } from 'firebase/app';
 import { getAuth, Auth, browserLocalPersistence, setPersistence } from 'firebase/auth';
 import { getFirestore, Firestore } from 'firebase/firestore';
@@ -14,41 +15,80 @@ let app: FirebaseApp | null = null;
 let auth: Auth | null = null;
 let db: Firestore | null = null;
 
+// Attempt to build a config from environment variables for local development
+const localDevFirebaseConfig = {
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID, // Optional
+};
+
+const isLocalDevConfigSufficient = 
+  localDevFirebaseConfig.apiKey &&
+  localDevFirebaseConfig.authDomain &&
+  localDevFirebaseConfig.projectId; // Check a few essential keys
+
 try {
   if (typeof window !== 'undefined') {
-    const firebaseConfigString = window.__firebase_config;
-    if (firebaseConfigString) {
-      const firebaseConfig = JSON.parse(firebaseConfigString);
-      if (firebaseConfig && typeof firebaseConfig === 'object') {
-        if (!getApps().length) {
-          app = initializeApp(firebaseConfig);
-        } else {
-          app = getApp();
-        }
+    let firebaseConfigToUse: any = null;
+    const windowConfigString = window.__firebase_config;
 
-        if (app) {
-          const localAuth = getAuth(app);
-          // Set persistence to local to keep user signed in
-          setPersistence(localAuth, browserLocalPersistence)
-            .then(() => {
-              auth = localAuth;
-            })
-            .catch((error) => {
-              console.error("Error setting auth persistence:", error);
-              // Fallback to default (session) persistence if local fails
-              auth = localAuth;
-            });
-          db = getFirestore(app);
-        }
+    if (windowConfigString) {
+      console.log("Using Firebase configuration from App Hosting (window.__firebase_config).");
+      firebaseConfigToUse = JSON.parse(windowConfigString);
+    } else if (process.env.NODE_ENV === 'development' && isLocalDevConfigSufficient) {
+      console.log("Using local Firebase configuration from NEXT_PUBLIC_ environment variables.");
+      // Construct the config object, ensuring optional fields are handled
+      firebaseConfigToUse = {
+        apiKey: localDevFirebaseConfig.apiKey,
+        authDomain: localDevFirebaseConfig.authDomain,
+        projectId: localDevFirebaseConfig.projectId,
+        storageBucket: localDevFirebaseConfig.storageBucket,
+        messagingSenderId: localDevFirebaseConfig.messagingSenderId,
+        appId: localDevFirebaseConfig.appId,
+        ...(localDevFirebaseConfig.measurementId && { measurementId: localDevFirebaseConfig.measurementId }),
+      };
+    }
+
+    if (firebaseConfigToUse && typeof firebaseConfigToUse === 'object') {
+      if (!getApps().length) {
+        app = initializeApp(firebaseConfigToUse);
       } else {
-        console.error("Firebase config is not a valid object:", firebaseConfig);
+        app = getApp();
+      }
+
+      if (app) {
+        const localAuthInstance = getAuth(app);
+        // Set persistence to local to keep user signed in
+        setPersistence(localAuthInstance, browserLocalPersistence)
+          .then(() => {
+            auth = localAuthInstance;
+          })
+          .catch((persistenceError) => {
+            console.warn("Error setting auth persistence:", persistenceError);
+            // Fallback to default (session) persistence if local fails
+            auth = localAuthInstance;
+          });
+        db = getFirestore(app);
       }
     } else {
-      console.error("Firebase config string (__firebase_config) not found on window object.");
+      console.warn(
+        "Firebase configuration not found or insufficient. " +
+        "If running on App Hosting, ensure '__firebase_config' is correctly injected. " +
+        "For local development, set the required 'NEXT_PUBLIC_FIREBASE_*' environment variables. " +
+        "Firebase features will be disabled."
+      );
     }
   }
-} catch (error) {
-  console.error("Error initializing Firebase:", error);
+} catch (initializationError) {
+  console.error("Error initializing Firebase:", initializationError);
+  // Ensure app, auth, db remain null if initialization fails critically
+  app = null;
+  auth = null;
+  db = null;
 }
 
 // Export potentially null values, components using them should handle this
