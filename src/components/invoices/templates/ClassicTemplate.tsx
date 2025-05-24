@@ -1,7 +1,7 @@
 // src/components/invoices/templates/ClassicTemplate.tsx
 import type { Invoice } from '@/lib/types';
 import { format, parseISO } from 'date-fns';
-import Image from 'next/image';
+// Removed: import Image from 'next/image';
 
 interface ClassicTemplateProps {
   invoice: Invoice;
@@ -22,7 +22,16 @@ export default function ClassicTemplate({
     <div className="bg-white p-8 md:p-10 shadow-lg font-serif text-gray-700 w-[210mm] min-h-[297mm] print:shadow-none print:m-0 print:p-0">
       {/* Header */}
       <header className="flex justify-between items-center mb-8 border-b border-gray-300 pb-4">
-        {agencyLogoUrl && <Image src={agencyLogoUrl} alt={`${agencyName} Logo`} width={120} height={40} data-ai-hint="company logo"/>}
+        {/* Changed from next/image to img */}
+        {agencyLogoUrl && (
+          <img 
+            src={agencyLogoUrl} 
+            alt={`${agencyName} Logo`} 
+            width={120} 
+            height={40}
+            style={{ maxWidth: '120px', height: 'auto' }} // Added basic styling for responsive height
+          />
+        )}
         <h1 className="text-2xl font-bold text-gray-800">INVOICE</h1>
       </header>
 

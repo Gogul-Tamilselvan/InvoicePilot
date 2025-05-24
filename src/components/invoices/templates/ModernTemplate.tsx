@@ -1,7 +1,7 @@
 // src/components/invoices/templates/ModernTemplate.tsx
 import type { Invoice } from '@/lib/types';
 import { format, parseISO } from 'date-fns';
-import Image from 'next/image';
+// Removed: import Image from 'next/image';
 
 interface ModernTemplateProps {
   invoice: Invoice;
@@ -23,7 +23,17 @@ export default function ModernTemplate({
       {/* Header */}
       <header className="flex justify-between items-start mb-10 border-b-2 border-primary pb-6">
         <div>
-          <Image src={agencyLogoUrl} alt={`${agencyName} Logo`} width={150} height={50} className="mb-2" data-ai-hint="company logo"/>
+          {/* Changed from next/image to img */}
+          {agencyLogoUrl && (
+            <img 
+              src={agencyLogoUrl} 
+              alt={`${agencyName} Logo`} 
+              width={150} 
+              height={50} 
+              className="mb-2" 
+              style={{ maxWidth: '150px', height: 'auto' }} // Added basic styling for responsive height
+            />
+          )}
           <h1 className="text-3xl font-bold text-primary">{agencyName}</h1>
           <p className="text-sm text-gray-600">{agencyAddress}</p>
           <p className="text-sm text-gray-600">{agencyContact}</p>
