@@ -40,4 +40,10 @@ export interface Invoice {
   createdAt?: Timestamp;
   updatedAt?: Timestamp;
   status?: 'draft' | 'sent' | 'paid' | 'overdue'; // Optional status
+
+  // Agency Details
+  agencyName?: string;
+  agencyAddress?: string;
+  agencyContact?: string;
+  agencyLogoUrl?: string;
 }

@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import type { Invoice, InvoiceItem, Client, InvoiceTemplateId } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-import { Trash2, PlusCircle, Loader2, Calculator } from 'lucide-react';
+import { Trash2, PlusCircle, Loader2, Calculator, Building } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { addInvoiceAction, updateInvoiceAction } from '@/lib/invoiceActions';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -49,6 +49,11 @@ const invoiceFormSchema = z.object({
   templateId: z.enum(["modern", "classic", "minimalist"]),
   discountAmount: z.number().min(0, "Discount cannot be negative.").optional().default(0),
   taxAmount: z.number().min(0, "Tax cannot be negative.").optional().default(0),
+  // Agency Details
+  agencyName: z.string().optional(),
+  agencyAddress: z.string().optional(),
+  agencyContact: z.string().optional(),
+  agencyLogoUrl: z.string().url({ message: "Please enter a valid URL for the logo." }).optional().or(z.literal('')),
 });
 
 type InvoiceFormValues = z.infer<typeof invoiceFormSchema>;
@@ -77,6 +82,11 @@ export default function InvoiceForm({ invoice, invoiceCount }: InvoiceFormProps)
     templateId: invoice?.templateId || 'modern',
     discountAmount: invoice?.discountAmount || 0,
     taxAmount: invoice?.taxAmount || 0,
+    // Agency Details Defaults
+    agencyName: invoice?.agencyName || "Your Awesome Travel Agency",
+    agencyAddress: invoice?.agencyAddress || "123 Main St, Anytown, USA\nCountry",
+    agencyContact: invoice?.agencyContact || "contact@example.com | (555) 123-4567",
+    agencyLogoUrl: invoice?.agencyLogoUrl || "https://placehold.co/150x50.png?text=YourLogo",
   }), [invoice, invoiceCount]);
   
 
@@ -122,6 +132,7 @@ export default function InvoiceForm({ invoice, invoiceCount }: InvoiceFormProps)
 
     const processedData: Omit<Invoice, 'id' | 'userId' | 'createdAt' | 'updatedAt'> = {
       ...data,
+      agencyLogoUrl: data.agencyLogoUrl === "" ? undefined : data.agencyLogoUrl, // Store undefined if empty string
       items: data.items.map(item => ({ ...item, total: item.quantity * item.unitPrice })),
       subTotal: currentSubTotal, // Use the freshly calculated subTotal
       grandTotal: currentGrandTotal, // Use the freshly calculated grandTotal
@@ -204,6 +215,50 @@ export default function InvoiceForm({ invoice, invoiceCount }: InvoiceFormProps)
                 </FormItem>
               )} />
             </div>
+
+            {/* Your Agency Details */}
+            <Card>
+              <CardHeader>
+                <div className="flex items-center gap-2">
+                  <Building className="h-5 w-5 text-primary" />
+                  <CardTitle className="text-lg">Your Agency Details</CardTitle>
+                </div>
+                <FormDescription>These details will appear on the invoice PDF.</FormDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <FormField control={form.control} name="agencyName" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Agency Name</FormLabel>
+                    <FormControl><Input placeholder="Your Awesome Travel Agency" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={form.control} name="agencyAddress" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Agency Address</FormLabel>
+                    <FormControl><Textarea placeholder="123 Main St, Anytown, USA&#10;Country" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <div className="grid md:grid-cols-2 gap-4">
+                  <FormField control={form.control} name="agencyContact" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Agency Contact (Email/Phone)</FormLabel>
+                      <FormControl><Input placeholder="contact@example.com | (555) 123-4567" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
+                  <FormField control={form.control} name="agencyLogoUrl" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Agency Logo URL (Optional)</FormLabel>
+                      <FormControl><Input type="url" placeholder="https://your-logo-url.com/logo.png" {...field} /></FormControl>
+                      <FormDescription>Link to your agency's logo image.</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
+                </div>
+              </CardContent>
+            </Card>
 
             {/* Client Details */}
             <Card>

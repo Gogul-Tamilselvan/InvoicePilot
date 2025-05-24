@@ -12,15 +12,24 @@ interface InvoicePreviewProps {
 // Use React.forwardRef to allow the parent component to get a ref to the DOM element
 const InvoicePreview = React.forwardRef<HTMLDivElement, InvoicePreviewProps>(({ invoice }, ref) => {
   const renderTemplate = () => {
+    // Prepare props to pass to the templates, including agency details
+    const templateProps = {
+      invoice,
+      agencyName: invoice.agencyName,
+      agencyAddress: invoice.agencyAddress,
+      agencyContact: invoice.agencyContact,
+      agencyLogoUrl: invoice.agencyLogoUrl,
+    };
+
     switch (invoice.templateId) {
       case 'modern':
-        return <ModernTemplate invoice={invoice} />;
+        return <ModernTemplate {...templateProps} />;
       case 'classic':
-        return <ClassicTemplate invoice={invoice} />;
+        return <ClassicTemplate {...templateProps} />;
       case 'minimalist':
-        return <MinimalistTemplate invoice={invoice} />;
+        return <MinimalistTemplate {...templateProps} />;
       default:
-        return <ModernTemplate invoice={invoice} />; // Default to modern
+        return <ModernTemplate {...templateProps} />; // Default to modern
     }
   };
 
