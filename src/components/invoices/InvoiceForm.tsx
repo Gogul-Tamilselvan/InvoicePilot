@@ -21,6 +21,7 @@ import { CalendarIcon } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/hooks/useAuth'; // Import useAuth
 
 const invoiceItemSchema = z.object({
   id: z.string().optional(), // Keep for existing items during update
@@ -62,6 +63,7 @@ const defaultInvoiceNumber = (count?: number) => `INV-${new Date().getFullYear()
 export default function InvoiceForm({ invoice, invoiceCount }: InvoiceFormProps) {
   const router = useRouter();
   const { toast } = useToast();
+  const { userId } = useAuth(); // Get userId
   const [isLoading, setIsLoading] = useState(false);
 
   const defaultValues = useMemo(() => ({
@@ -89,7 +91,6 @@ export default function InvoiceForm({ invoice, invoiceCount }: InvoiceFormProps)
     keyName: "fieldId", // Use a different key name than "id"
   });
 
-  // Watch items, discount, tax to recalculate totals
   const watchedItems = form.watch('items');
   const watchedDiscount = form.watch('discountAmount') || 0;
   const watchedTax = form.watch('taxAmount') || 0;
@@ -98,7 +99,6 @@ export default function InvoiceForm({ invoice, invoiceCount }: InvoiceFormProps)
   const grandTotal = useMemo(() => subTotal - watchedDiscount + watchedTax, [subTotal, watchedDiscount, watchedTax]);
 
   useEffect(() => {
-    // Update individual item totals
     watchedItems.forEach((item, index) => {
       const currentTotal = item.quantity * item.unitPrice;
       if (item.total !== currentTotal) {
@@ -110,19 +110,26 @@ export default function InvoiceForm({ invoice, invoiceCount }: InvoiceFormProps)
 
   const onSubmit = async (data: InvoiceFormValues) => {
     setIsLoading(true);
+    if (!userId) {
+      toast({ variant: "destructive", title: "Authentication Error", description: "User not authenticated. Please log in again." });
+      setIsLoading(false);
+      return;
+    }
+
     const processedData: Omit<Invoice, 'id' | 'userId' | 'createdAt' | 'updatedAt'> = {
       ...data,
       items: data.items.map(item => ({ ...item, total: item.quantity * item.unitPrice })),
       subTotal,
       grandTotal,
+      // userId is now passed as a separate argument to the action
     };
 
     try {
       let result;
       if (invoice?.id) {
-        result = await updateInvoiceAction(invoice.id, processedData);
+        result = await updateInvoiceAction(invoice.id, processedData, userId);
       } else {
-        result = await addInvoiceAction(processedData);
+        result = await addInvoiceAction(processedData, userId);
       }
 
       if (result.error) {

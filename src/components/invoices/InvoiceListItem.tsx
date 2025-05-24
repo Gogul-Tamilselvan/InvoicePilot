@@ -12,7 +12,8 @@ import { format, parseISO } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { deleteInvoiceAction } from '@/lib/invoiceActions';
 import { useState } from 'react';
-import ConfirmDialog from '@/components/shared/ConfirmDialog'; // Will create this
+import ConfirmDialog from '@/components/shared/ConfirmDialog';
+import { useAuth } from '@/hooks/useAuth'; // Import useAuth
 
 interface InvoiceListItemProps {
   invoice: Invoice;
@@ -20,12 +21,19 @@ interface InvoiceListItemProps {
 
 export default function InvoiceListItem({ invoice }: InvoiceListItemProps) {
   const { toast } = useToast();
+  const { userId } = useAuth(); // Get userId
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const handleDelete = async () => {
+    if (!userId) {
+      toast({ variant: "destructive", title: "Authentication Error", description: "User not authenticated. Please log in again." });
+      setIsDeleting(false);
+      setIsConfirmOpen(false);
+      return;
+    }
     setIsDeleting(true);
-    const result = await deleteInvoiceAction(invoice.id!);
+    const result = await deleteInvoiceAction(invoice.id!, userId); // Pass userId
     if (result.success) {
       toast({ title: "Invoice Deleted", description: `Invoice ${invoice.invoiceNumber} has been deleted.` });
       // Real-time updates should handle UI removal. Revalidation is done by server action.
@@ -38,7 +46,7 @@ export default function InvoiceListItem({ invoice }: InvoiceListItemProps) {
   
   const invoiceStatus = invoice.status || 'draft';
   const statusColors: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
-    paid: "default", // Using primary color for paid
+    paid: "default", 
     sent: "secondary",
     draft: "outline",
     overdue: "destructive",
