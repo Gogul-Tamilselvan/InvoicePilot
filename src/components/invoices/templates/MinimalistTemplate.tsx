@@ -12,26 +12,28 @@ interface MinimalistTemplateProps {
 
 export default function MinimalistTemplate({
   invoice,
-  agencyLogoUrl, 
-  agencyName = "Travel Services Co.",
-  agencyAddress = "123 Simplicity St, Clean City", 
-  agencyContact = "contact@example.com", 
 }: MinimalistTemplateProps) {
+  // Use agency details from the invoice object, with fallbacks if not present
+  const currentAgencyLogoUrl = invoice.agencyLogoUrl; // No explicit default for logo in minimalist if not provided
+  const currentAgencyName = invoice.agencyName || "Travel Services Co.";
+  const currentAgencyAddress = invoice.agencyAddress; // No explicit default for address
+  const currentAgencyContact = invoice.agencyContact; // No explicit default for contact
+
   return (
     <div className="bg-white p-6 md:p-8 font-mono text-xs text-gray-900 w-[210mm] min-h-[297mm] print:shadow-none print:m-0 print:p-0 print:min-h-auto print:h-auto">
       <header className="mb-6 flex justify-between items-start">
         <div>
-          {agencyLogoUrl && (
+          {currentAgencyLogoUrl && (
             <img 
-              src={agencyLogoUrl} 
-              alt={`${agencyName} Logo`} 
+              src={currentAgencyLogoUrl} 
+              alt={`${currentAgencyName} Logo`} 
               style={{ maxHeight: '30px', width: 'auto', marginBottom: '4px' }}
               data-ai-hint="company logo"
             />
           )}
-          <h1 className="text-lg font-bold tracking-wider uppercase">{agencyName}</h1>
-          {invoice.agencyAddress && <p className="text-xxs whitespace-pre-line">{agencyAddress}</p> }
-          {invoice.agencyContact && <p className="text-xxs">{agencyContact}</p>}
+          <h1 className="text-lg font-bold tracking-wider uppercase">{currentAgencyName}</h1>
+          {currentAgencyAddress && <p className="text-xxs whitespace-pre-line">{currentAgencyAddress}</p> } 
+          {currentAgencyContact && <p className="text-xxs">{currentAgencyContact}</p>}
         </div>
         <div className="text-right">
             <p className="text-lg font-semibold">INVOICE</p>

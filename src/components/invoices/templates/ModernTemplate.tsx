@@ -4,6 +4,7 @@ import { format, parseISO } from 'date-fns';
 
 interface ModernTemplateProps {
   invoice: Invoice;
+  // Props below are for potential direct use or testing, but primary data comes from invoice object
   agencyLogoUrl?: string;
   agencyName?: string;
   agencyAddress?: string;
@@ -12,20 +13,22 @@ interface ModernTemplateProps {
 
 export default function ModernTemplate({
   invoice,
-  agencyLogoUrl = "https://placehold.co/150x50.png?text=YourLogo",
-  agencyName = "Your Travel Agency",
-  agencyAddress = "123 Travel Lane, Wanderlust City, TR 90210",
-  agencyContact = "contact@youragency.com | (555) 123-4567",
 }: ModernTemplateProps) {
+  // Use agency details from the invoice object, with fallbacks if not present
+  const currentAgencyLogoUrl = invoice.agencyLogoUrl || "https://placehold.co/150x50.png?text=YourLogo";
+  const currentAgencyName = invoice.agencyName || "Your Travel Agency";
+  const currentAgencyAddress = invoice.agencyAddress || "123 Travel Lane, Wanderlust City, TR 90210";
+  const currentAgencyContact = invoice.agencyContact || "contact@youragency.com | (555) 123-4567";
+
   return (
     <div className="bg-white p-8 md:p-12 shadow-lg font-sans text-gray-800 w-[210mm] min-h-[297mm] print:shadow-none print:m-0 print:p-0 print:min-h-auto print:h-auto">
       {/* Header */}
       <header className="flex justify-between items-start mb-10 border-b-2 border-primary pb-6">
         <div>
-          {agencyLogoUrl && (
+          {currentAgencyLogoUrl && (
             <img 
-              src={agencyLogoUrl} 
-              alt={`${agencyName} Logo`} 
+              src={currentAgencyLogoUrl} 
+              alt={`${currentAgencyName} Logo`} 
               width={150} 
               height={50} 
               className="mb-2" 
@@ -33,9 +36,9 @@ export default function ModernTemplate({
               data-ai-hint="company logo"
             />
           )}
-          <h1 className="text-3xl font-bold text-primary">{agencyName}</h1>
-          <p className="text-sm text-gray-600 whitespace-pre-line">{agencyAddress}</p>
-          <p className="text-sm text-gray-600">{agencyContact}</p>
+          <h1 className="text-3xl font-bold text-primary">{currentAgencyName}</h1>
+          <p className="text-sm text-gray-600 whitespace-pre-line">{currentAgencyAddress}</p>
+          <p className="text-sm text-gray-600">{currentAgencyContact}</p>
         </div>
         <div className="text-right">
           <h2 className="text-4xl font-semibold text-gray-700 mb-1">INVOICE</h2>
@@ -134,8 +137,8 @@ export default function ModernTemplate({
 
       {/* Footer */}
       <footer className="text-center text-sm text-gray-500 border-t pt-4 mt-auto">
-        <p>Thank you for choosing {agencyName}!</p>
-        <p>If you have any questions, please contact us at {agencyContact.split('|')[0].trim()}.</p>
+        <p>Thank you for choosing {currentAgencyName}!</p>
+        <p>If you have any questions, please contact us at {currentAgencyContact.split('|')[0].trim()}.</p>
       </footer>
     </div>
   );

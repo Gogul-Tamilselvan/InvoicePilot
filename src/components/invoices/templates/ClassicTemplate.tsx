@@ -12,19 +12,21 @@ interface ClassicTemplateProps {
 
 export default function ClassicTemplate({
   invoice,
-  agencyLogoUrl = "https://placehold.co/120x40.png?text=LogoHere",
-  agencyName = "Your Esteemed Travel Agency",
-  agencyAddress = "456 Heritage Road, Timeless Town, TT 54321",
-  agencyContact = "info@youragency.com | (555) 987-6543",
 }: ClassicTemplateProps) {
+  // Use agency details from the invoice object, with fallbacks if not present
+  const currentAgencyLogoUrl = invoice.agencyLogoUrl || "https://placehold.co/120x40.png?text=LogoHere";
+  const currentAgencyName = invoice.agencyName || "Your Esteemed Travel Agency";
+  const currentAgencyAddress = invoice.agencyAddress || "456 Heritage Road, Timeless Town, TT 54321";
+  const currentAgencyContact = invoice.agencyContact || "info@youragency.com | (555) 987-6543";
+
   return (
     <div className="bg-white p-8 md:p-10 shadow-lg font-serif text-gray-700 w-[210mm] min-h-[297mm] print:shadow-none print:m-0 print:p-0 print:min-h-auto print:h-auto">
       {/* Header */}
       <header className="flex justify-between items-center mb-8 border-b border-gray-300 pb-4">
-        {agencyLogoUrl && (
+        {currentAgencyLogoUrl && (
           <img 
-            src={agencyLogoUrl} 
-            alt={`${agencyName} Logo`} 
+            src={currentAgencyLogoUrl} 
+            alt={`${currentAgencyName} Logo`} 
             width={120} 
             height={40}
             style={{ maxWidth: '120px', height: 'auto' }}
@@ -37,9 +39,9 @@ export default function ClassicTemplate({
       {/* Agency and Client Info */}
       <section className="grid grid-cols-2 gap-6 mb-8">
         <div>
-          <h2 className="text-lg font-semibold text-gray-800 mb-1">{agencyName}</h2>
-          <p className="text-sm text-gray-600 whitespace-pre-line">{agencyAddress}</p>
-          <p className="text-sm text-gray-600">{agencyContact}</p>
+          <h2 className="text-lg font-semibold text-gray-800 mb-1">{currentAgencyName}</h2>
+          <p className="text-sm text-gray-600 whitespace-pre-line">{currentAgencyAddress}</p>
+          <p className="text-sm text-gray-600">{currentAgencyContact}</p>
         </div>
         <div className="text-right">
           <h3 className="text-md font-semibold text-gray-700 mb-1">BILL TO:</h3>
