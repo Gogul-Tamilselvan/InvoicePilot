@@ -8,7 +8,7 @@ import { useReactToPrint } from 'react-to-print';
 import { useToast } from '@/hooks/use-toast';
 
 interface PrintInvoiceButtonProps {
-  invoiceNumber: string;
+  invoiceNumber: string; 
   componentRef: React.RefObject<HTMLDivElement>;
 }
 
@@ -20,13 +20,17 @@ export default function PrintInvoiceButton({ invoiceNumber, componentRef }: Prin
       console.log("ReactToPrint: content() callback. componentRef.current:", componentRef.current);
       if (!componentRef.current) {
         console.error("ReactToPrint: content() callback - componentRef.current is null.");
+        toast({
+            variant: "destructive",
+            title: "Print Error",
+            description: "Could not find the content to print.",
+          });
       }
       return componentRef.current;
     },
-    documentTitle: `Invoice-${invoiceNumber}`,
+    // documentTitle: `Invoice-${invoiceNumber}`, // Temporarily removed
     onBeforeGetContent: () => {
       console.log("ReactToPrint: onBeforeGetContent called.");
-      // It's good practice to return a Promise here if you do async work
       return Promise.resolve();
     },
     onBeforePrint: () => {
@@ -35,15 +39,16 @@ export default function PrintInvoiceButton({ invoiceNumber, componentRef }: Prin
     },
     onAfterPrint: () => {
       console.log("ReactToPrint: onAfterPrint called.");
+      toast({ title: "Print", description: "Print dialog finished." });
     },
-    removeAfterPrint: true, // Cleans up the iframe used for printing
+    removeAfterPrint: true,
   });
 
   const onButtonClick = () => {
     console.log("PrintInvoiceButton: onButtonClick triggered. componentRef.current:", componentRef.current);
     if (componentRef.current) {
       console.log("PrintInvoiceButton: componentRef.current is valid, calling handlePrint().");
-      handlePrint();
+      handlePrint(); 
     } else {
       console.error("PrintInvoiceButton: componentRef.current is null or undefined. Cannot print.");
       toast({
