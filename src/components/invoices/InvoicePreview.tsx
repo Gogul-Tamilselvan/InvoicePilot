@@ -38,10 +38,10 @@ const InvoicePreview = React.forwardRef<HTMLDivElement, InvoicePreviewProps>(({ 
       <div className="max-w-[210mm] w-full"> {/* Ensures content is constrained to A4-like width for screen display */}
         {renderTemplate()}
       </div>
-      <style jsx global>{`
+      {/* <style jsx global>{`
         .invoice-preview-container > div > div { /* Target the template's root div */
-          margin: 0 auto; /* Center the template on screen */
-        }
+          /* margin: 0 auto; /* Center the template on screen */
+        /* }
         @media print {
           .invoice-preview-container {
             padding: 0 !important;
@@ -50,9 +50,9 @@ const InvoicePreview = React.forwardRef<HTMLDivElement, InvoicePreviewProps>(({ 
            .invoice-preview-container > div {
             max-width: none !important;
             width: auto !important; /* Let the template define its own width for printing */
-          }
+          /* }
         }
-      `}</style>
+      `}</style> */}
     </div>
   );
 });

@@ -95,7 +95,7 @@ export default function MinimalistTemplate({
       <footer className="text-center text-gray-600 pt-4 mt-auto">
         <p>--- THANK YOU ---</p>
       </footer>
-      <style jsx global>{`
+      {/* <style jsx global>{`
         @media print {
           body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
           .print\\:shadow-none { box-shadow: none !important; }
@@ -106,7 +106,7 @@ export default function MinimalistTemplate({
             margin: 1cm;
           }
         }
-      `}</style>
+      `}</style> */}
     </div>
   );
 }

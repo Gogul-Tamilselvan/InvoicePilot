@@ -1,7 +1,6 @@
 // src/components/invoices/templates/ModernTemplate.tsx
 import type { Invoice } from '@/lib/types';
 import { format, parseISO } from 'date-fns';
-// Removed: import Image from 'next/image';
 
 interface ModernTemplateProps {
   invoice: Invoice;
@@ -23,7 +22,6 @@ export default function ModernTemplate({
       {/* Header */}
       <header className="flex justify-between items-start mb-10 border-b-2 border-primary pb-6">
         <div>
-          {/* Changed from next/image to img */}
           {agencyLogoUrl && (
             <img 
               src={agencyLogoUrl} 
@@ -31,7 +29,7 @@ export default function ModernTemplate({
               width={150} 
               height={50} 
               className="mb-2" 
-              style={{ maxWidth: '150px', height: 'auto' }} // Added basic styling for responsive height
+              style={{ maxWidth: '150px', height: 'auto' }}
             />
           )}
           <h1 className="text-3xl font-bold text-primary">{agencyName}</h1>
@@ -138,15 +136,14 @@ export default function ModernTemplate({
         <p>Thank you for choosing {agencyName}!</p>
         <p>If you have any questions, please contact us at {agencyContact.split('|')[0].trim()}.</p>
       </footer>
-       <style jsx global>{`
+       {/* <style jsx global>{`
         @media print {
           body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
           .print\\:shadow-none { box-shadow: none !important; }
           .print\\:m-0 { margin: 0 !important; }
           .print\\:p-0 { padding: 0 !important; }
-          /* Add any other print-specific styles here */
         }
-      `}</style>
+      `}</style> */}
     </div>
   );
 }
