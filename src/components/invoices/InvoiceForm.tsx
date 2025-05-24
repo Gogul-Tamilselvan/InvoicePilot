@@ -116,12 +116,15 @@ export default function InvoiceForm({ invoice, invoiceCount }: InvoiceFormProps)
       return;
     }
 
+    // Recalculate subTotal and grandTotal directly from form data at submission time
+    const currentSubTotal = data.items.reduce((acc, item) => acc + (item.quantity * item.unitPrice), 0);
+    const currentGrandTotal = currentSubTotal - (data.discountAmount || 0) + (data.taxAmount || 0);
+
     const processedData: Omit<Invoice, 'id' | 'userId' | 'createdAt' | 'updatedAt'> = {
       ...data,
       items: data.items.map(item => ({ ...item, total: item.quantity * item.unitPrice })),
-      subTotal,
-      grandTotal,
-      // userId is now passed as a separate argument to the action
+      subTotal: currentSubTotal, // Use the freshly calculated subTotal
+      grandTotal: currentGrandTotal, // Use the freshly calculated grandTotal
     };
 
     try {
@@ -358,3 +361,5 @@ export default function InvoiceForm({ invoice, invoiceCount }: InvoiceFormProps)
     </Form>
   );
 }
+
+    
