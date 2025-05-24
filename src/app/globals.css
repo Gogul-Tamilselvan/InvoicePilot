@@ -97,44 +97,47 @@
   header, /* Your main app header component */
   [data-sidebar="sidebar"], /* Your Sidebar component */
   [data-sidebar="rail"] /* Your Sidebar rail */
-  /* Removed problematic .print\\:hidden selector here. Use Tailwind's print:hidden class directly on elements. */
    {
     display: none !important;
   }
 
-  /* Ensure the main content area takes full width */
+  /* Ensure the main content area takes full width and content is visible */
   main {
     padding: 0 !important;
     margin: 0 !important;
     overflow: visible !important;
   }
 
+  /* Styles for the invoice preview container and its children for printing */
   .invoice-preview-container {
-    margin: 0 auto; /* Center the invoice on the page */
+    display: block !important; /* Override flex/grid from screen styles */
+    width: 100% !important; /* Ensure it spans the printable area */
+    margin: 0 !important; /* Remove auto margins for print */
     padding: 0 !important;
     background-color: transparent !important;
     box-shadow: none !important;
   }
   
-  .invoice-preview-container > div { /* Target the specific template wrapper */
-    max-width: 100% !important; /* A4 or Letter width */
+  .invoice-preview-container > div { /* Targets the max-w-[210mm] wrapper */
+    max-width: 100% !important; /* Override screen constraint */
     width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
     box-shadow: none !important;
-    border: none !important;
+    border: none !important; /* Remove borders if templates add them */
   }
-   /* Apply to the specific template root div */
-  .invoice-preview-container > div > div {
+   
+  .invoice-preview-container > div > div { /* Targets the actual template root div */
     box-shadow: none !important;
     border: none !important;
     margin: 0 !important;
     padding: 0 !important;
-    min-height: 0 !important; /* Allow content to define height */
+    min-height: 0 !important; /* Allow content to define its own height and flow across pages */
+    width: 100% !important; /* Ensure template content uses available space */
   }
 
   @page {
     size: A4;
-    margin: 20mm; /* Adjust margins as needed */
+    margin: 20mm; /* Adjust margins as needed for the overall page */
   }
 }
