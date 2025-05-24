@@ -1,12 +1,10 @@
+
 // src/components/invoices/PrintInvoiceButton.tsx
 "use client";
 
 import React from 'react';
 import { useReactToPrint } from 'react-to-print';
-// Removed: import { Button } from '@/components/ui/button';
-import { Download } from 'lucide-react'; // Kept Printer, using Download as per existing code
-import { cn } from '@/lib/utils'; // For applying styles
-import { buttonVariants } from '@/components/ui/button'; // To get consistent styles
+import { Download } from 'lucide-react';
 
 interface PrintInvoiceButtonProps {
   componentRef: React.RefObject<HTMLDivElement>;
@@ -15,23 +13,52 @@ interface PrintInvoiceButtonProps {
 
 export default function PrintInvoiceButton({ componentRef, invoiceNumber }: PrintInvoiceButtonProps) {
   const handlePrint = useReactToPrint({
-    content: () => componentRef.current,
+    content: () => {
+      // Ensure the ref points to an HTMLElement
+      if (componentRef.current && componentRef.current instanceof HTMLElement) {
+        return componentRef.current;
+      }
+      console.error("PrintInvoiceButton: componentRef.current is not a valid HTMLElement or is null when trying to print.");
+      // Returning null should be handled gracefully by react-to-print, 
+      // but if it's not, it might lead to unexpected behavior.
+      return null; 
+    },
     documentTitle: `Invoice-${invoiceNumber}`,
-    // onBeforeGetContent: () => Promise.resolve(), // Optional: async operations before print
-    // onBeforePrint: () => console.log('before print'), // Optional
-    // onAfterPrint: () => console.log('after print'), // Optional
-    removeAfterPrint: false, // Set to true if you want to remove the iframe after print
+    removeAfterPrint: false, 
   });
+
+  const onButtonClick = () => {
+    if (componentRef.current) {
+      handlePrint();
+    } else {
+      console.error("Cannot print: The content to print (componentRef.current) is not available.");
+      // It's good practice to give user feedback if printing cannot proceed.
+      alert("Error: Content to print is not ready. Please ensure the invoice preview has loaded and try again.");
+    }
+  };
 
   return (
     <button 
-      onClick={handlePrint} 
-      className={cn(
-        buttonVariants({ variant: 'default', size: 'default' }), // Apply standard button styles
-        "w-full md:w-auto" // Add specific classes used before
-      )}
+      onClick={onButtonClick} 
+      style={{ 
+        // Basic, universally compatible styles to minimize potential conflicts
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '10px 15px',
+        fontSize: '14px',
+        fontWeight: '500',
+        color: 'white', // Example text color
+        backgroundColor: 'hsl(var(--primary))', // Using HSL variable for primary color
+        border: 'none',
+        borderRadius: '6px',
+        cursor: 'pointer',
+        gap: '8px', // Space between icon and text
+      }}
+      onMouseOver={(e) => (e.currentTarget.style.backgroundColor = 'hsl(var(--primary) / 0.9)')} // Slightly darken on hover
+      onMouseOut={(e) => (e.currentTarget.style.backgroundColor = 'hsl(var(--primary))')} // Revert on mouse out
     >
-      <Download className="mr-2 h-4 w-4" /> 
+      <Download style={{ height: '16px', width: '16px' }} /> 
       Download / Print PDF
     </button>
   );
