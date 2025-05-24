@@ -38,21 +38,34 @@ const InvoicePreview = React.forwardRef<HTMLDivElement, InvoicePreviewProps>(({ 
       <div className="max-w-[210mm] w-full"> {/* Ensures content is constrained to A4-like width for screen display */}
         {renderTemplate()}
       </div>
-      {/* <style jsx global>{`
-        .invoice-preview-container > div > div { /* Target the template's root div */
-          /* margin: 0 auto; /* Center the template on screen */
-        /* }
+      <style jsx global>{`
         @media print {
           .invoice-preview-container {
+            display: block !important; /* Ensure it's not hidden by other print rules */
             padding: 0 !important;
             background-color: transparent !important;
+            box-shadow: none !important;
+            width: 100% !important; /* Take full printable width */
+            margin: 0 !important;
           }
-           .invoice-preview-container > div {
-            max-width: none !important;
-            width: auto !important; /* Let the template define its own width for printing */
-          /* }
+           .invoice-preview-container > div { /* The direct child wrapper for the template */
+            max-width: none !important; 
+            width: 100% !important; 
+            margin: 0 !important;
+            padding: 0 !important;
+            box-shadow: none !important;
+          }
+          /* Target the template itself to remove box-shadow and ensure it prints well */
+          .invoice-preview-container > div > div { 
+            box-shadow: none !important;
+            border: none !important; /* Remove borders if templates add them */
+            margin: 0 !important; 
+            padding: 0 !important; /* Reset padding for print if necessary */
+            width: 100% !important; /* Ensure template content uses available space */
+            min-height: auto !important; /* Let content flow naturally */
+          }
         }
-      `}</style> */}
+      `}</style>
     </div>
   );
 });

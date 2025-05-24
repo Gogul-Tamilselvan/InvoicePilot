@@ -4,7 +4,7 @@
 import AuthenticatedPageWrapper from '@/components/core/AuthenticatedPageWrapper';
 import InvoicePreview from '@/components/invoices/InvoicePreview';
 import PrintInvoiceButton from '@/components/invoices/PrintInvoiceButton';
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import type { Invoice } from '@/lib/types';
 import { useAuth } from '@/hooks/useAuth';
 import { db } from '@/config/firebase';
@@ -21,7 +21,6 @@ export default function ViewInvoicePage() {
   const router = useRouter();
   const params = useParams();
   const invoiceId = params.id as string;
-  const componentToPrintRef = useRef<HTMLDivElement>(null);
 
   const [invoice, setInvoice] = useState<Invoice | null>(null);
   const [loading, setLoading] = useState(true);
@@ -96,10 +95,10 @@ export default function ViewInvoicePage() {
             <Link href={`/invoices/${invoiceId}/edit`} passHref legacyBehavior>
               <Button variant="outline"><FilePenLine className="mr-2 h-4 w-4" /> Edit Invoice</Button>
             </Link>
-            <PrintInvoiceButton componentRef={componentToPrintRef} invoiceNumber={invoice.invoiceNumber} />
+            <PrintInvoiceButton invoiceNumber={invoice.invoiceNumber} />
           </div>
         </div>
-        <InvoicePreview invoice={invoice} ref={componentToPrintRef} />
+        <InvoicePreview invoice={invoice} />
       </div>
     </AuthenticatedPageWrapper>
   );

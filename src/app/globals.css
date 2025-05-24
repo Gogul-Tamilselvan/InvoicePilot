@@ -87,3 +87,54 @@
     @apply bg-background text-foreground;
   }
 }
+
+@media print {
+  body {
+    background-color: white !important; /* Ensure background is white for print */
+    -webkit-print-color-adjust: exact; /* Chrome, Safari */
+    print-color-adjust: exact; /* Firefox, Edge */
+  }
+  header, /* Your main app header component */
+  [data-sidebar="sidebar"], /* Your Sidebar component */
+  [data-sidebar="rail"] /* Your Sidebar rail */
+  /* Removed problematic .print\\:hidden selector here. Use Tailwind's print:hidden class directly on elements. */
+   {
+    display: none !important;
+  }
+
+  /* Ensure the main content area takes full width */
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  .invoice-preview-container {
+    margin: 0 auto; /* Center the invoice on the page */
+    padding: 0 !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+  
+  .invoice-preview-container > div { /* Target the specific template wrapper */
+    max-width: 100% !important; /* A4 or Letter width */
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+   /* Apply to the specific template root div */
+  .invoice-preview-container > div > div {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important; /* Allow content to define height */
+  }
+
+  @page {
+    size: A4;
+    margin: 20mm; /* Adjust margins as needed */
+  }
+}
