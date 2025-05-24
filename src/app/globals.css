@@ -141,6 +141,7 @@
 
   @page {
     size: A4;
-    margin: 10mm; /* Adjust margins as needed for the overall page */
+    margin: 0mm; /* Adjust margins to 0 for exact width match */
   }
 }
+
