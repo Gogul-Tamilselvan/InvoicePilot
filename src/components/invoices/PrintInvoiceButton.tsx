@@ -2,7 +2,7 @@
 "use client";
 
 import React from 'react';
-import { useReactToPrint } from 'react-to-print';
+import ReactToPrint from 'react-to-print'; // Import the component
 import { Download } from 'lucide-react';
 
 interface PrintInvoiceButtonProps {
@@ -11,37 +11,10 @@ interface PrintInvoiceButtonProps {
 }
 
 export default function PrintInvoiceButton({ componentRef, invoiceNumber }: PrintInvoiceButtonProps) {
-  const handlePrint = useReactToPrint({
-    content: () => {
-      // Ensure the ref points to an HTMLElement
-      if (componentRef.current && componentRef.current instanceof HTMLElement) {
-        return componentRef.current;
-      }
-      console.error("PrintInvoiceButton: componentRef.current is not a valid HTMLElement or is null when trying to print.");
-      // Returning null should be handled gracefully by react-to-print,
-      // but if it's not, it might lead to unexpected behavior.
-      return null;
-    },
-    documentTitle: `Invoice-${invoiceNumber}`,
-    removeAfterPrint: false,
-  });
-
-  const onButtonClick = () => {
-    if (componentRef.current) {
-      // Defer the call to handlePrint until after the current browser repaint cycle
-      requestAnimationFrame(() => {
-        handlePrint();
-      });
-    } else {
-      console.error("Cannot print: The content to print (componentRef.current) is not available.");
-      // It's good practice to give user feedback if printing cannot proceed.
-      alert("Error: Content to print is not ready. Please ensure the invoice preview has loaded and try again.");
-    }
-  };
-
-  return (
+  
+  // This function returns the JSX for the button that will trigger the print
+  const triggerButton = () => (
     <button
-      onClick={onButtonClick}
       style={{
         // Basic, universally compatible styles to minimize potential conflicts
         display: 'inline-flex',
@@ -63,5 +36,23 @@ export default function PrintInvoiceButton({ componentRef, invoiceNumber }: Prin
       <Download style={{ height: '16px', width: '16px' }} />
       Download / Print PDF
     </button>
+  );
+
+  return (
+    <ReactToPrint
+      trigger={triggerButton}
+      content={() => {
+        // Ensure the ref points to an HTMLElement
+        if (componentRef.current && componentRef.current instanceof HTMLElement) {
+          return componentRef.current;
+        }
+        console.error("ReactToPrint: componentRef.current is not a valid HTMLElement or is null when trying to print.");
+        // Returning null should be handled gracefully by react-to-print.
+        // If the error persists, this part might also need debugging.
+        return null;
+      }}
+      documentTitle={`Invoice-${invoiceNumber}`}
+      removeAfterPrint // This is true by default, ensures the print iframe is removed
+    />
   );
 }
