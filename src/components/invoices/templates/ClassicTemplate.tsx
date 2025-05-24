@@ -18,7 +18,7 @@ export default function ClassicTemplate({
   agencyContact = "info@youragency.com | (555) 987-6543",
 }: ClassicTemplateProps) {
   return (
-    <div className="bg-white p-8 md:p-10 shadow-lg font-serif text-gray-700 w-[210mm] min-h-[297mm] print:shadow-none print:m-0 print:p-0">
+    <div className="bg-white p-8 md:p-10 shadow-lg font-serif text-gray-700 w-[210mm] min-h-[297mm] print:shadow-none print:m-0 print:p-0 print:min-h-auto print:h-auto">
       {/* Header */}
       <header className="flex justify-between items-center mb-8 border-b border-gray-300 pb-4">
         {agencyLogoUrl && (
@@ -28,6 +28,7 @@ export default function ClassicTemplate({
             width={120} 
             height={40}
             style={{ maxWidth: '120px', height: 'auto' }}
+            data-ai-hint="company logo"
           />
         )}
         <h1 className="text-2xl font-bold text-gray-800">INVOICE</h1>
@@ -139,14 +140,6 @@ export default function ClassicTemplate({
       <footer className="text-center text-xs text-gray-500 border-t border-gray-300 pt-4 mt-auto">
         <p>Thank you for your patronage.</p>
       </footer>
-      {/* <style jsx global>{`
-        @media print {
-          body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-          .print\\:shadow-none { box-shadow: none !important; }
-          .print\\:m-0 { margin: 0 !important; }
-          .print\\:p-0 { padding: 0 !important; }
-        }
-      `}</style> */}
     </div>
   );
 }

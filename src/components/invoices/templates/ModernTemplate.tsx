@@ -18,7 +18,7 @@ export default function ModernTemplate({
   agencyContact = "contact@youragency.com | (555) 123-4567",
 }: ModernTemplateProps) {
   return (
-    <div className="bg-white p-8 md:p-12 shadow-lg font-sans text-gray-800 w-[210mm] min-h-[297mm] print:shadow-none print:m-0 print:p-0">
+    <div className="bg-white p-8 md:p-12 shadow-lg font-sans text-gray-800 w-[210mm] min-h-[297mm] print:shadow-none print:m-0 print:p-0 print:min-h-auto print:h-auto">
       {/* Header */}
       <header className="flex justify-between items-start mb-10 border-b-2 border-primary pb-6">
         <div>
@@ -30,10 +30,11 @@ export default function ModernTemplate({
               height={50} 
               className="mb-2" 
               style={{ maxWidth: '150px', height: 'auto' }}
+              data-ai-hint="company logo"
             />
           )}
           <h1 className="text-3xl font-bold text-primary">{agencyName}</h1>
-          <p className="text-sm text-gray-600">{agencyAddress}</p>
+          <p className="text-sm text-gray-600 whitespace-pre-line">{agencyAddress}</p>
           <p className="text-sm text-gray-600">{agencyContact}</p>
         </div>
         <div className="text-right">
@@ -47,7 +48,7 @@ export default function ModernTemplate({
         <div>
           <h3 className="text-sm font-semibold text-gray-500 uppercase mb-2">Billed To:</h3>
           <p className="text-lg font-medium text-gray-700">{invoice.client.name}</p>
-          <p className="text-gray-600">{invoice.client.address}</p>
+          <p className="text-gray-600 whitespace-pre-line">{invoice.client.address}</p>
           <p className="text-gray-600">{invoice.client.email}</p>
           {invoice.client.phone && <p className="text-gray-600">{invoice.client.phone}</p>}
         </div>
@@ -132,18 +133,10 @@ export default function ModernTemplate({
       )}
 
       {/* Footer */}
-      <footer className="text-center text-sm text-gray-500 border-t pt-4">
+      <footer className="text-center text-sm text-gray-500 border-t pt-4 mt-auto">
         <p>Thank you for choosing {agencyName}!</p>
         <p>If you have any questions, please contact us at {agencyContact.split('|')[0].trim()}.</p>
       </footer>
-       {/* <style jsx global>{`
-        @media print {
-          body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-          .print\\:shadow-none { box-shadow: none !important; }
-          .print\\:m-0 { margin: 0 !important; }
-          .print\\:p-0 { padding: 0 !important; }
-        }
-      `}</style> */}
     </div>
   );
 }

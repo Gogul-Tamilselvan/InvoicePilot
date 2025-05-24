@@ -12,13 +12,13 @@ interface MinimalistTemplateProps {
 
 export default function MinimalistTemplate({
   invoice,
-  agencyLogoUrl, // No default logo for minimalist, will only show if provided
+  agencyLogoUrl, 
   agencyName = "Travel Services Co.",
-  agencyAddress = "123 Simplicity St, Clean City", // Default if not provided
-  agencyContact = "contact@example.com", // Default if not provided
+  agencyAddress = "123 Simplicity St, Clean City", 
+  agencyContact = "contact@example.com", 
 }: MinimalistTemplateProps) {
   return (
-    <div className="bg-white p-6 md:p-8 font-mono text-xs text-gray-900 w-[210mm] min-h-[297mm] print:shadow-none print:m-0 print:p-0">
+    <div className="bg-white p-6 md:p-8 font-mono text-xs text-gray-900 w-[210mm] min-h-[297mm] print:shadow-none print:m-0 print:p-0 print:min-h-auto print:h-auto">
       <header className="mb-6 flex justify-between items-start">
         <div>
           {agencyLogoUrl && (
@@ -26,6 +26,7 @@ export default function MinimalistTemplate({
               src={agencyLogoUrl} 
               alt={`${agencyName} Logo`} 
               style={{ maxHeight: '30px', width: 'auto', marginBottom: '4px' }}
+              data-ai-hint="company logo"
             />
           )}
           <h1 className="text-lg font-bold tracking-wider uppercase">{agencyName}</h1>
