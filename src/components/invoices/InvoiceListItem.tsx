@@ -11,7 +11,7 @@ import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { deleteInvoiceAction } from '@/lib/invoiceActions';
-import { useState }_ from 'react';
+import { useState } from 'react';
 import ConfirmDialog from '@/components/shared/ConfirmDialog'; // Will create this
 
 interface InvoiceListItemProps {
