@@ -44,8 +44,8 @@ export default function MinimalistTemplate({
           <div key={item.id} className="grid grid-cols-[4fr_1fr_1fr_1fr] gap-1 py-0.5">
             <p>{item.description}</p>
             <p className="text-center">{item.quantity}</p>
-            <p className="text-right">${item.unitPrice.toFixed(2)}</p>
-            <p className="text-right">${item.total.toFixed(2)}</p>
+            <p className="text-right">₹{item.unitPrice.toFixed(2)}</p>
+            <p className="text-right">₹{item.total.toFixed(2)}</p>
           </div>
         ))}
       </section>
@@ -54,23 +54,23 @@ export default function MinimalistTemplate({
         <div className="w-1/2 space-y-1">
           <div className="flex justify-between">
             <p>SUBTOTAL:</p>
-            <p>${invoice.subTotal.toFixed(2)}</p>
+            <p>₹{invoice.subTotal.toFixed(2)}</p>
           </div>
           {invoice.discountAmount > 0 && (
             <div className="flex justify-between">
               <p>DISCOUNT:</p>
-              <p>-${invoice.discountAmount.toFixed(2)}</p>
+              <p>-₹{invoice.discountAmount.toFixed(2)}</p>
             </div>
           )}
           {invoice.taxAmount > 0 && (
             <div className="flex justify-between">
               <p>TAX:</p>
-              <p>${invoice.taxAmount.toFixed(2)}</p>
+              <p>₹{invoice.taxAmount.toFixed(2)}</p>
             </div>
           )}
           <div className="flex justify-between border-t border-black pt-1 font-bold text-sm">
             <p>TOTAL DUE:</p>
-            <p>${invoice.grandTotal.toFixed(2)}</p>
+            <p>₹{invoice.grandTotal.toFixed(2)}</p>
           </div>
         </div>
       </section>

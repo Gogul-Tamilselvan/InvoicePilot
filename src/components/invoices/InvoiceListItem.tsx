@@ -80,7 +80,7 @@ export default function InvoiceListItem({ invoice }: InvoiceListItemProps) {
           </div>
           <div className="flex justify-between font-semibold text-base">
             <span>Amount:</span>
-            <span>${invoice.grandTotal.toFixed(2)}</span>
+            <span>₹{invoice.grandTotal.toFixed(2)}</span>
           </div>
            <div className="text-xs text-muted-foreground">Template: <span className="capitalize">{invoice.templateId}</span></div>
         </CardContent>

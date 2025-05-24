@@ -10,7 +10,7 @@ export default function DashboardPage() {
   // In a real app, you might fetch summary data here (e.g., total invoices, upcoming due dates)
   const stats = [
     { title: "Total Invoices", value: "0", icon: FileText, link: "/invoices", linkText: "View All" },
-    { title: "Outstanding Amount", value: "$0.00", icon: BarChart3, link: "/reports", linkText: "View Reports (Coming Soon)", disabled: true },
+    { title: "Outstanding Amount", value: "₹0.00", icon: BarChart3, link: "/reports", linkText: "View Reports (Coming Soon)", disabled: true },
   ];
 
   return (

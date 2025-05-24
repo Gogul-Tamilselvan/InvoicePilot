@@ -262,13 +262,13 @@ export default function InvoiceForm({ invoice, invoiceCount }: InvoiceFormProps)
                     )} />
                     <FormField control={form.control} name={`items.${index}.unitPrice`} render={({ field }) => (
                       <FormItem>
-                        {index === 0 && <FormLabel>Unit Price</FormLabel>}
+                        {index === 0 && <FormLabel>Unit Price (₹)</FormLabel>}
                         <FormControl><Input type="number" step="0.01" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} /></FormControl>
                         <FormMessage />
                       </FormItem>
                     )} />
                      <FormItem>
-                      {index === 0 && <FormLabel>Total</FormLabel>}
+                      {index === 0 && <FormLabel>Total (₹)</FormLabel>}
                       <Input type="number" value={(watchedItems[index]?.quantity * watchedItems[index]?.unitPrice || 0).toFixed(2)} readOnly disabled className="bg-muted/50" />
                     </FormItem>
                     <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)} className="text-destructive hover:bg-destructive/10">
@@ -288,25 +288,25 @@ export default function InvoiceForm({ invoice, invoiceCount }: InvoiceFormProps)
                 <div className="md:col-span-2 space-y-2">
                     <div className="flex justify-between items-center">
                         <FormLabel>Subtotal</FormLabel>
-                        <span className="font-semibold text-lg">${subTotal.toFixed(2)}</span>
+                        <span className="font-semibold text-lg">₹{subTotal.toFixed(2)}</span>
                     </div>
                     <FormField control={form.control} name="discountAmount" render={({ field }) => (
                         <FormItem className="flex justify-between items-center">
-                            <FormLabel>Discount</FormLabel>
+                            <FormLabel>Discount (₹)</FormLabel>
                             <FormControl><Input type="number" step="0.01" className="w-32 text-right" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} placeholder="0.00" /></FormControl>
                             <FormMessage/>
                         </FormItem>
                     )} />
                     <FormField control={form.control} name="taxAmount" render={({ field }) => (
                          <FormItem className="flex justify-between items-center">
-                            <FormLabel>Tax</FormLabel>
+                            <FormLabel>Tax (₹)</FormLabel>
                             <FormControl><Input type="number" step="0.01" className="w-32 text-right" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} placeholder="0.00" /></FormControl>
                              <FormMessage/>
                         </FormItem>
                     )} />
                     <div className="flex justify-between items-center border-t pt-2 mt-2">
                         <FormLabel className="text-xl font-bold">Grand Total</FormLabel>
-                        <span className="font-bold text-2xl text-primary">${grandTotal.toFixed(2)}</span>
+                        <span className="font-bold text-2xl text-primary">₹{grandTotal.toFixed(2)}</span>
                     </div>
                 </div>
             </div>
@@ -361,5 +361,3 @@ export default function InvoiceForm({ invoice, invoiceCount }: InvoiceFormProps)
     </Form>
   );
 }
-
-    

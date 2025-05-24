@@ -75,8 +75,8 @@ export default function ClassicTemplate({
               <tr key={item.id}>
                 <td className="p-2 border border-gray-300 text-sm text-gray-700">{item.description}</td>
                 <td className="p-2 border border-gray-300 text-center text-sm text-gray-700">{item.quantity}</td>
-                <td className="p-2 border border-gray-300 text-right text-sm text-gray-700">${item.unitPrice.toFixed(2)}</td>
-                <td className="p-2 border border-gray-300 text-right text-sm text-gray-700">${item.total.toFixed(2)}</td>
+                <td className="p-2 border border-gray-300 text-right text-sm text-gray-700">₹{item.unitPrice.toFixed(2)}</td>
+                <td className="p-2 border border-gray-300 text-right text-sm text-gray-700">₹{item.total.toFixed(2)}</td>
               </tr>
             ))}
           </tbody>
@@ -89,23 +89,23 @@ export default function ClassicTemplate({
           <tbody>
             <tr>
               <td className="p-1 text-right font-semibold text-gray-700">Subtotal:</td>
-              <td className="p-1 text-right text-gray-800">${invoice.subTotal.toFixed(2)}</td>
+              <td className="p-1 text-right text-gray-800">₹{invoice.subTotal.toFixed(2)}</td>
             </tr>
             {invoice.discountAmount > 0 && (
               <tr>
                 <td className="p-1 text-right font-semibold text-gray-700">Discount:</td>
-                <td className="p-1 text-right text-gray-800">-${invoice.discountAmount.toFixed(2)}</td>
+                <td className="p-1 text-right text-gray-800">-₹{invoice.discountAmount.toFixed(2)}</td>
               </tr>
             )}
             {invoice.taxAmount > 0 && (
               <tr>
                 <td className="p-1 text-right font-semibold text-gray-700">Tax:</td>
-                <td className="p-1 text-right text-gray-800">${invoice.taxAmount.toFixed(2)}</td>
+                <td className="p-1 text-right text-gray-800">₹{invoice.taxAmount.toFixed(2)}</td>
               </tr>
             )}
             <tr className="border-t border-gray-400">
               <td className="p-1 pt-2 text-right font-bold text-lg text-gray-800">Total Due:</td>
-              <td className="p-1 pt-2 text-right font-bold text-lg text-gray-800">${invoice.grandTotal.toFixed(2)}</td>
+              <td className="p-1 pt-2 text-right font-bold text-lg text-gray-800">₹{invoice.grandTotal.toFixed(2)}</td>
             </tr>
           </tbody>
         </table>

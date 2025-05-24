@@ -71,8 +71,8 @@ export default function ModernTemplate({
               <tr key={item.id} className="border-b border-gray-200">
                 <td className="p-3 text-gray-700">{item.description}</td>
                 <td className="p-3 text-gray-700 text-center">{item.quantity}</td>
-                <td className="p-3 text-gray-700 text-right">${item.unitPrice.toFixed(2)}</td>
-                <td className="p-3 text-gray-700 text-right">${item.total.toFixed(2)}</td>
+                <td className="p-3 text-gray-700 text-right">₹{item.unitPrice.toFixed(2)}</td>
+                <td className="p-3 text-gray-700 text-right">₹{item.total.toFixed(2)}</td>
               </tr>
             ))}
           </tbody>
@@ -84,23 +84,23 @@ export default function ModernTemplate({
         <div className="w-full md:w-1/2 lg:w-1/3 space-y-2">
           <div className="flex justify-between">
             <span className="font-semibold text-gray-600">Subtotal:</span>
-            <span className="text-gray-700">${invoice.subTotal.toFixed(2)}</span>
+            <span className="text-gray-700">₹{invoice.subTotal.toFixed(2)}</span>
           </div>
           {invoice.discountAmount > 0 && (
             <div className="flex justify-between">
               <span className="font-semibold text-gray-600">Discount:</span>
-              <span className="text-gray-700">-${invoice.discountAmount.toFixed(2)}</span>
+              <span className="text-gray-700">-₹{invoice.discountAmount.toFixed(2)}</span>
             </div>
           )}
           {invoice.taxAmount > 0 && (
             <div className="flex justify-between">
               <span className="font-semibold text-gray-600">Tax:</span>
-              <span className="text-gray-700">${invoice.taxAmount.toFixed(2)}</span>
+              <span className="text-gray-700">₹{invoice.taxAmount.toFixed(2)}</span>
             </div>
           )}
           <div className="flex justify-between border-t-2 border-primary pt-2 mt-2">
             <span className="text-xl font-bold text-primary">Grand Total:</span>
-            <span className="text-xl font-bold text-primary">${invoice.grandTotal.toFixed(2)}</span>
+            <span className="text-xl font-bold text-primary">₹{invoice.grandTotal.toFixed(2)}</span>
           </div>
         </div>
       </section>
