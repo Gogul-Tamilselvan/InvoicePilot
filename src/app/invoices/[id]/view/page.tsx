@@ -4,7 +4,7 @@
 import AuthenticatedPageWrapper from '@/components/core/AuthenticatedPageWrapper';
 import InvoicePreview from '@/components/invoices/InvoicePreview';
 import PrintInvoiceButton from '@/components/invoices/PrintInvoiceButton';
-import { useEffect, useState } from 'react'; // Removed useRef
+import { useEffect, useState, useRef } from 'react'; // Added useRef
 import type { Invoice } from '@/lib/types';
 import { useAuth } from '@/hooks/useAuth';
 import { db } from '@/config/firebase';
@@ -26,7 +26,7 @@ export default function ViewInvoicePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { userId } = useAuth();
-  // const componentToPrintRef = useRef<HTMLDivElement>(null); // Ref is no longer needed
+  const componentToPrintRef = useRef<HTMLDivElement>(null); // Ref for printable content
 
   useEffect(() => {
     if (!userId || !db || !invoiceId) {
@@ -85,7 +85,7 @@ export default function ViewInvoicePage() {
   return (
     <AuthenticatedPageWrapper>
       <div className="space-y-6">
-        <div className="flex flex-col md:flex-row justify-between items-center gap-4 p-4 bg-card shadow rounded-lg print:hidden">
+        <div className="flex flex-col md:flex-row justify-between items-center gap-4 p-4 bg-card shadow rounded-lg print-hidden">
           <div>
             <Button variant="outline" onClick={() => router.back()} className="mr-2">
               <ArrowLeft className="mr-2 h-4 w-4" /> Back
@@ -96,12 +96,12 @@ export default function ViewInvoicePage() {
             <Link href={`/invoices/${invoiceId}/edit`} passHref legacyBehavior>
               <Button variant="outline"><FilePenLine className="mr-2 h-4 w-4" /> Edit Invoice</Button>
             </Link>
-            {/* Pass invoiceNumber to PrintInvoiceButton */}
-            <PrintInvoiceButton invoiceNumber={invoice.invoiceNumber} />
+            {/* Pass componentToPrintRef and invoiceNumber to PrintInvoiceButton */}
+            <PrintInvoiceButton componentRef={componentToPrintRef} invoiceNumber={invoice.invoiceNumber} />
           </div>
         </div>
-        {/* InvoicePreview no longer needs a ref passed to it */}
-        <InvoicePreview invoice={invoice} />
+        {/* Pass componentToPrintRef to InvoicePreview */}
+        <InvoicePreview invoice={invoice} ref={componentToPrintRef} />
       </div>
     </AuthenticatedPageWrapper>
   );
