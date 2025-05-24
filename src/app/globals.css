@@ -94,9 +94,11 @@
     -webkit-print-color-adjust: exact; /* Chrome, Safari */
     print-color-adjust: exact; /* Firefox, Edge */
   }
+  /* Hide elements not relevant for print */
   header, /* Your main app header component */
   [data-sidebar="sidebar"], /* Your Sidebar component */
-  [data-sidebar="rail"] /* Your Sidebar rail */
+  [data-sidebar="rail"], /* Your Sidebar rail */
+  .print-hidden /* General class to hide specific buttons/UI on print */
    {
     display: none !important;
   }
@@ -139,6 +141,6 @@
 
   @page {
     size: A4;
-    margin: 10mm; /* Adjust margins as needed for the overall page, reduced for better layout match */
+    margin: 10mm; /* Adjust margins as needed for the overall page */
   }
 }

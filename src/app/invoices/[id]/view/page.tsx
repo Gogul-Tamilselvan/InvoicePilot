@@ -4,7 +4,7 @@
 import AuthenticatedPageWrapper from '@/components/core/AuthenticatedPageWrapper';
 import InvoicePreview from '@/components/invoices/InvoicePreview';
 import PrintInvoiceButton from '@/components/invoices/PrintInvoiceButton';
-import { useEffect, useState, useRef } from 'react'; // Added useRef
+import { useEffect, useState } from 'react'; // Removed useRef
 import type { Invoice } from '@/lib/types';
 import { useAuth } from '@/hooks/useAuth';
 import { db } from '@/config/firebase';
@@ -26,7 +26,7 @@ export default function ViewInvoicePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { userId } = useAuth();
-  const componentToPrintRef = useRef<HTMLDivElement>(null); // Ref for printable content
+  // const componentToPrintRef = useRef<HTMLDivElement>(null); // Ref is no longer needed
 
   useEffect(() => {
     if (!userId || !db || !invoiceId) {
@@ -96,12 +96,12 @@ export default function ViewInvoicePage() {
             <Link href={`/invoices/${invoiceId}/edit`} passHref legacyBehavior>
               <Button variant="outline"><FilePenLine className="mr-2 h-4 w-4" /> Edit Invoice</Button>
             </Link>
-            {/* Pass the ref to PrintInvoiceButton */}
-            <PrintInvoiceButton invoiceNumber={invoice.invoiceNumber} componentRef={componentToPrintRef} />
+            {/* Pass invoiceNumber to PrintInvoiceButton */}
+            <PrintInvoiceButton invoiceNumber={invoice.invoiceNumber} />
           </div>
         </div>
-        {/* Pass the ref to InvoicePreview */}
-        <InvoicePreview invoice={invoice} ref={componentToPrintRef} />
+        {/* InvoicePreview no longer needs a ref passed to it */}
+        <InvoicePreview invoice={invoice} />
       </div>
     </AuthenticatedPageWrapper>
   );

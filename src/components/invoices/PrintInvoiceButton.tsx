@@ -4,67 +4,44 @@
 import React from 'react';
 import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useReactToPrint } from 'react-to-print';
 import { useToast } from '@/hooks/use-toast';
 
 interface PrintInvoiceButtonProps {
-  invoiceNumber: string; 
-  componentRef: React.RefObject<HTMLDivElement>;
+  invoiceNumber: string;
+  // componentRef is no longer needed for window.print()
 }
 
-export default function PrintInvoiceButton({ invoiceNumber, componentRef }: PrintInvoiceButtonProps) {
+export default function PrintInvoiceButton({ invoiceNumber }: PrintInvoiceButtonProps) {
   const { toast } = useToast();
 
-  const handlePrint = useReactToPrint({
-    content: () => {
-      console.log("ReactToPrint: content() callback. componentRef.current:", componentRef.current);
-      if (!componentRef.current) {
-        console.error("ReactToPrint: content() callback - componentRef.current is null.");
-        toast({
-            variant: "destructive",
-            title: "Print Error",
-            description: "Could not find the content to print.",
-          });
-      }
-      return componentRef.current;
-    },
-    // documentTitle: `Invoice-${invoiceNumber}`, // Temporarily removed
-    onBeforeGetContent: () => {
-      console.log("ReactToPrint: onBeforeGetContent called.");
-      return Promise.resolve();
-    },
-    onBeforePrint: () => {
-      console.log("ReactToPrint: onBeforePrint called.");
-      return Promise.resolve();
-    },
-    onAfterPrint: () => {
-      console.log("ReactToPrint: onAfterPrint called.");
-      toast({ title: "Print", description: "Print dialog finished." });
-    },
-    removeAfterPrint: true,
-  });
-
-  const onButtonClick = () => {
-    console.log("PrintInvoiceButton: onButtonClick triggered. componentRef.current:", componentRef.current);
-    if (componentRef.current) {
-      console.log("PrintInvoiceButton: componentRef.current is valid, calling handlePrint().");
-      handlePrint(); 
-    } else {
-      console.error("PrintInvoiceButton: componentRef.current is null or undefined. Cannot print.");
+  const handleNativePrint = () => {
+    // Temporarily set document title for a better default PDF filename
+    const originalTitle = document.title;
+    document.title = `Invoice-${invoiceNumber}`;
+    
+    try {
+      window.print();
+    } catch (error) {
+      console.error("Error triggering window.print():", error);
       toast({
         variant: "destructive",
         title: "Print Error",
-        description: "Could not find the content to print. Please ensure the invoice preview is loaded.",
+        description: "Could not open the print dialog.",
       });
+    } finally {
+      // Restore original document title after print dialog is likely closed
+      // This might run before the user is done with the dialog, but it's a common practice.
+      // A more robust solution might involve listening to afterprint/beforeprint events if needed.
+      document.title = originalTitle;
     }
   };
 
   return (
     <Button
-      onClick={onButtonClick}
+      onClick={handleNativePrint}
       variant="default"
       size="default"
-      className="bg-accent hover:bg-accent/90 text-accent-foreground"
+      className="bg-accent hover:bg-accent/90 text-accent-foreground print:hidden" // Added print:hidden
     >
       <Download className="mr-2 h-4 w-4" />
       Download / Print PDF
