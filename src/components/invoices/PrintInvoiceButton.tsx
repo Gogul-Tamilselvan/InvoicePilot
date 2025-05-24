@@ -1,4 +1,3 @@
-
 // src/components/invoices/PrintInvoiceButton.tsx
 "use client";
 
@@ -19,17 +18,20 @@ export default function PrintInvoiceButton({ componentRef, invoiceNumber }: Prin
         return componentRef.current;
       }
       console.error("PrintInvoiceButton: componentRef.current is not a valid HTMLElement or is null when trying to print.");
-      // Returning null should be handled gracefully by react-to-print, 
+      // Returning null should be handled gracefully by react-to-print,
       // but if it's not, it might lead to unexpected behavior.
-      return null; 
+      return null;
     },
     documentTitle: `Invoice-${invoiceNumber}`,
-    removeAfterPrint: false, 
+    removeAfterPrint: false,
   });
 
   const onButtonClick = () => {
     if (componentRef.current) {
-      handlePrint();
+      // Defer the call to handlePrint until after the current browser repaint cycle
+      requestAnimationFrame(() => {
+        handlePrint();
+      });
     } else {
       console.error("Cannot print: The content to print (componentRef.current) is not available.");
       // It's good practice to give user feedback if printing cannot proceed.
@@ -38,9 +40,9 @@ export default function PrintInvoiceButton({ componentRef, invoiceNumber }: Prin
   };
 
   return (
-    <button 
-      onClick={onButtonClick} 
-      style={{ 
+    <button
+      onClick={onButtonClick}
+      style={{
         // Basic, universally compatible styles to minimize potential conflicts
         display: 'inline-flex',
         alignItems: 'center',
@@ -58,7 +60,7 @@ export default function PrintInvoiceButton({ componentRef, invoiceNumber }: Prin
       onMouseOver={(e) => (e.currentTarget.style.backgroundColor = 'hsl(var(--primary) / 0.9)')} // Slightly darken on hover
       onMouseOut={(e) => (e.currentTarget.style.backgroundColor = 'hsl(var(--primary))')} // Revert on mouse out
     >
-      <Download style={{ height: '16px', width: '16px' }} /> 
+      <Download style={{ height: '16px', width: '16px' }} />
       Download / Print PDF
     </button>
   );
