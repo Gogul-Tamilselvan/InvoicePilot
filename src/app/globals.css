@@ -132,12 +132,13 @@
     border: none !important;
     margin: 0 !important;
     padding: 0 !important;
-    min-height: 0 !important; /* Allow content to define its own height and flow across pages */
+    height: auto !important; /* Allow content to define its own height */
+    min-height: initial !important; /* Reset min-height for print */
     width: 100% !important; /* Ensure template content uses available space */
   }
 
   @page {
     size: A4;
-    margin: 20mm; /* Adjust margins as needed for the overall page */
+    margin: 10mm; /* Adjust margins as needed for the overall page, reduced for better layout match */
   }
 }
