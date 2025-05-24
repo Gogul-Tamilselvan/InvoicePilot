@@ -4,18 +4,37 @@ import { format, parseISO } from 'date-fns';
 
 interface MinimalistTemplateProps {
   invoice: Invoice;
+  agencyLogoUrl?: string;
   agencyName?: string;
+  agencyAddress?: string;
+  agencyContact?: string;
 }
 
 export default function MinimalistTemplate({
   invoice,
+  agencyLogoUrl, // No default logo for minimalist, will only show if provided
   agencyName = "Travel Services Co.",
+  agencyAddress = "123 Simplicity St, Clean City", // Default if not provided
+  agencyContact = "contact@example.com", // Default if not provided
 }: MinimalistTemplateProps) {
   return (
     <div className="bg-white p-6 md:p-8 font-mono text-xs text-gray-900 w-[210mm] min-h-[297mm] print:shadow-none print:m-0 print:p-0">
-      <header className="mb-6">
-        <h1 className="text-xl font-bold tracking-wider uppercase">{agencyName}</h1>
-        <p>INVOICE</p>
+      <header className="mb-6 flex justify-between items-start">
+        <div>
+          {agencyLogoUrl && (
+            <img 
+              src={agencyLogoUrl} 
+              alt={`${agencyName} Logo`} 
+              style={{ maxHeight: '30px', width: 'auto', marginBottom: '4px' }}
+            />
+          )}
+          <h1 className="text-lg font-bold tracking-wider uppercase">{agencyName}</h1>
+          {invoice.agencyAddress && <p className="text-xxs whitespace-pre-line">{agencyAddress}</p> }
+          {invoice.agencyContact && <p className="text-xxs">{agencyContact}</p>}
+        </div>
+        <div className="text-right">
+            <p className="text-lg font-semibold">INVOICE</p>
+        </div>
       </header>
 
       <section className="grid grid-cols-2 gap-4 mb-6">
@@ -95,18 +114,6 @@ export default function MinimalistTemplate({
       <footer className="text-center text-gray-600 pt-4 mt-auto">
         <p>--- THANK YOU ---</p>
       </footer>
-      {/* <style jsx global>{`
-        @media print {
-          body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-          .print\\:shadow-none { box-shadow: none !important; }
-          .print\\:m-0 { margin: 0 !important; }
-          .print\\:p-0 { padding: 0 !important; }
-          @page { 
-            size: A4; 
-            margin: 1cm;
-          }
-        }
-      `}</style> */}
     </div>
   );
 }
