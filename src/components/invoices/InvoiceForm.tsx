@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import type { Invoice, InvoiceItem, Client, InvoiceTemplateId } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-import { Trash2, PlusCircle, Loader2, Calculator, Building } from 'lucide-react';
+import { Trash2, PlusCircle, Loader2, Building } from 'lucide-react'; // Removed Calculator
 import { useEffect, useMemo, useState } from 'react';
 import { addInvoiceAction, updateInvoiceAction } from '@/lib/invoiceActions';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -21,10 +21,12 @@ import { CalendarIcon } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { useAuth } from '@/hooks/useAuth'; // Import useAuth
+import { useAuth } from '@/hooks/useAuth';
+
+const LOCAL_STORAGE_AGENCY_KEY = "invoicePilotUserAgencyDetails";
 
 const invoiceItemSchema = z.object({
-  id: z.string().optional(), // Keep for existing items during update
+  id: z.string().optional(),
   description: z.string().min(1, "Description is required."),
   quantity: z.number().min(0.01, "Quantity must be positive."),
   unitPrice: z.number().min(0, "Unit price cannot be negative."),
@@ -38,6 +40,13 @@ const clientSchema = z.object({
   phone: z.string().optional(),
 });
 
+const agencyDetailsSchema = z.object({
+  agencyName: z.string().optional(),
+  agencyAddress: z.string().optional(),
+  agencyContact: z.string().optional(),
+  agencyLogoUrl: z.string().url({ message: "Please enter a valid URL for the logo." }).optional().or(z.literal('')),
+});
+
 const invoiceFormSchema = z.object({
   invoiceNumber: z.string().min(1, "Invoice number is required."),
   invoiceDate: z.string().refine(val => !isNaN(Date.parse(val)), { message: "Invalid invoice date" }),
@@ -49,18 +58,13 @@ const invoiceFormSchema = z.object({
   templateId: z.enum(["modern", "classic", "minimalist"]),
   discountAmount: z.number().min(0, "Discount cannot be negative.").optional().default(0),
   taxAmount: z.number().min(0, "Tax cannot be negative.").optional().default(0),
-  // Agency Details
-  agencyName: z.string().optional(),
-  agencyAddress: z.string().optional(),
-  agencyContact: z.string().optional(),
-  agencyLogoUrl: z.string().url({ message: "Please enter a valid URL for the logo." }).optional().or(z.literal('')),
-});
+}).merge(agencyDetailsSchema); // Merge agency details into the main schema
 
 type InvoiceFormValues = z.infer<typeof invoiceFormSchema>;
 
 interface InvoiceFormProps {
-  invoice?: Invoice; // For editing
-  invoiceCount?: number; // For generating next invoice number
+  invoice?: Invoice;
+  invoiceCount?: number;
 }
 
 const defaultInvoiceNumber = (count?: number) => `INV-${new Date().getFullYear()}-${String((count || 0) + 1).padStart(4, '0')}`;
@@ -68,26 +72,52 @@ const defaultInvoiceNumber = (count?: number) => `INV-${new Date().getFullYear()
 export default function InvoiceForm({ invoice, invoiceCount }: InvoiceFormProps) {
   const router = useRouter();
   const { toast } = useToast();
-  const { userId } = useAuth(); // Get userId
+  const { userId } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
 
-  const defaultValues = useMemo(() => ({
-    invoiceNumber: invoice?.invoiceNumber || defaultInvoiceNumber(invoiceCount),
-    invoiceDate: invoice?.invoiceDate ? format(parseISO(invoice.invoiceDate), 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd'),
-    dueDate: invoice?.dueDate ? format(parseISO(invoice.dueDate), 'yyyy-MM-dd') : format(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd'),
-    client: invoice?.client || { name: '', address: '', email: '', phone: '' },
-    items: invoice?.items.map(item => ({ ...item, id: item.id || crypto.randomUUID() })) || [{ id: crypto.randomUUID(), description: '', quantity: 1, unitPrice: 0, total: 0 }],
-    paymentTerms: invoice?.paymentTerms || '',
-    notes: invoice?.notes || '',
-    templateId: invoice?.templateId || 'modern',
-    discountAmount: invoice?.discountAmount || 0,
-    taxAmount: invoice?.taxAmount || 0,
-    // Agency Details Defaults
-    agencyName: invoice?.agencyName || "Your Awesome Travel Agency",
-    agencyAddress: invoice?.agencyAddress || "123 Main St, Anytown, USA\nCountry",
-    agencyContact: invoice?.agencyContact || "contact@example.com | (555) 123-4567",
-    agencyLogoUrl: invoice?.agencyLogoUrl || "https://placehold.co/150x50.png?text=YourLogo",
-  }), [invoice, invoiceCount]);
+  const hardcodedDefaultAgencyDetails = {
+    agencyName: "Your Awesome Travel Agency",
+    agencyAddress: "123 Main St, Anytown, USA\nCountry",
+    agencyContact: "contact@example.com | (555) 123-4567",
+    agencyLogoUrl: "https://placehold.co/150x50.png?text=YourLogo",
+  };
+
+  const defaultValues = useMemo(() => {
+    // For existing invoices, use their data.
+    if (invoice) {
+      return {
+        invoiceNumber: invoice.invoiceNumber,
+        invoiceDate: format(parseISO(invoice.invoiceDate), 'yyyy-MM-dd'),
+        dueDate: format(parseISO(invoice.dueDate), 'yyyy-MM-dd'),
+        client: invoice.client,
+        items: invoice.items.map(item => ({ ...item, id: item.id || crypto.randomUUID() })),
+        paymentTerms: invoice.paymentTerms || '',
+        notes: invoice.notes || '',
+        templateId: invoice.templateId || 'modern',
+        discountAmount: invoice.discountAmount || 0,
+        taxAmount: invoice.taxAmount || 0,
+        agencyName: invoice.agencyName || hardcodedDefaultAgencyDetails.agencyName,
+        agencyAddress: invoice.agencyAddress || hardcodedDefaultAgencyDetails.agencyAddress,
+        agencyContact: invoice.agencyContact || hardcodedDefaultAgencyDetails.agencyContact,
+        agencyLogoUrl: invoice.agencyLogoUrl || hardcodedDefaultAgencyDetails.agencyLogoUrl,
+      };
+    }
+
+    // For new invoices, start with hardcoded defaults. localStorage will override these in useEffect.
+    return {
+      invoiceNumber: defaultInvoiceNumber(invoiceCount),
+      invoiceDate: format(new Date(), 'yyyy-MM-dd'),
+      dueDate: format(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd'),
+      client: { name: '', address: '', email: '', phone: '' },
+      items: [{ id: crypto.randomUUID(), description: '', quantity: 1, unitPrice: 0, total: 0 }],
+      paymentTerms: '',
+      notes: '',
+      templateId: 'modern' as InvoiceTemplateId,
+      discountAmount: 0,
+      taxAmount: 0,
+      ...hardcodedDefaultAgencyDetails, // Apply hardcoded defaults for agency details
+    };
+  }, [invoice, invoiceCount, hardcodedDefaultAgencyDetails]);
   
 
   const form = useForm<InvoiceFormValues>({
@@ -95,10 +125,30 @@ export default function InvoiceForm({ invoice, invoiceCount }: InvoiceFormProps)
     defaultValues,
   });
 
-  const { fields, append, remove, update } = useFieldArray({
+  // Effect to load agency details from localStorage for NEW invoices
+  useEffect(() => {
+    if (!invoice && typeof window !== 'undefined') { // Only for new invoices and on client-side
+      const savedAgencyDetailsString = localStorage.getItem(LOCAL_STORAGE_AGENCY_KEY);
+      if (savedAgencyDetailsString) {
+        try {
+          const savedAgencyDetails = JSON.parse(savedAgencyDetailsString);
+          // Set form values, falling back to existing defaults if a specific field isn't in localStorage
+          form.setValue('agencyName', savedAgencyDetails.agencyName || defaultValues.agencyName);
+          form.setValue('agencyAddress', savedAgencyDetails.agencyAddress || defaultValues.agencyAddress);
+          form.setValue('agencyContact', savedAgencyDetails.agencyContact || defaultValues.agencyContact);
+          form.setValue('agencyLogoUrl', savedAgencyDetails.agencyLogoUrl || defaultValues.agencyLogoUrl);
+        } catch (error) {
+          console.error("Failed to parse agency details from localStorage:", error);
+        }
+      }
+    }
+  }, [invoice, form, defaultValues]); // Rerun if invoice, form, or defaultValues (for fallbacks) change
+
+
+  const { fields, append, remove } = useFieldArray({ // Removed 'update' as it was unused
     control: form.control,
     name: "items",
-    keyName: "fieldId", // Use a different key name than "id"
+    keyName: "fieldId",
   });
 
   const watchedItems = form.watch('items');
@@ -126,16 +176,26 @@ export default function InvoiceForm({ invoice, invoiceCount }: InvoiceFormProps)
       return;
     }
 
-    // Recalculate subTotal and grandTotal directly from form data at submission time
     const currentSubTotal = data.items.reduce((acc, item) => acc + (item.quantity * item.unitPrice), 0);
     const currentGrandTotal = currentSubTotal - (data.discountAmount || 0) + (data.taxAmount || 0);
 
     const processedData: Omit<Invoice, 'id' | 'userId' | 'createdAt' | 'updatedAt'> = {
-      ...data,
-      agencyLogoUrl: data.agencyLogoUrl === "" ? undefined : data.agencyLogoUrl, // Store undefined if empty string
+      invoiceNumber: data.invoiceNumber,
+      invoiceDate: data.invoiceDate,
+      dueDate: data.dueDate,
+      client: data.client,
       items: data.items.map(item => ({ ...item, total: item.quantity * item.unitPrice })),
-      subTotal: currentSubTotal, // Use the freshly calculated subTotal
-      grandTotal: currentGrandTotal, // Use the freshly calculated grandTotal
+      paymentTerms: data.paymentTerms,
+      notes: data.notes,
+      templateId: data.templateId,
+      discountAmount: data.discountAmount,
+      taxAmount: data.taxAmount,
+      agencyName: data.agencyName,
+      agencyAddress: data.agencyAddress,
+      agencyContact: data.agencyContact,
+      agencyLogoUrl: data.agencyLogoUrl === "" ? undefined : data.agencyLogoUrl,
+      subTotal: currentSubTotal,
+      grandTotal: currentGrandTotal,
     };
 
     try {
@@ -150,6 +210,18 @@ export default function InvoiceForm({ invoice, invoiceCount }: InvoiceFormProps)
         toast({ variant: "destructive", title: "Error", description: result.error });
       } else {
         toast({ title: `Invoice ${invoice?.id ? 'Updated' : 'Created'}`, description: "Successfully saved the invoice." });
+        
+        // Save agency details to localStorage on successful save
+        if (typeof window !== 'undefined') {
+          const agencyDetailsToSave = {
+            agencyName: data.agencyName,
+            agencyAddress: data.agencyAddress,
+            agencyContact: data.agencyContact,
+            agencyLogoUrl: data.agencyLogoUrl,
+          };
+          localStorage.setItem(LOCAL_STORAGE_AGENCY_KEY, JSON.stringify(agencyDetailsToSave));
+        }
+        
         router.push(result.id ? `/invoices/${result.id}/view` : '/invoices');
       }
     } catch (error: any) {
@@ -223,7 +295,7 @@ export default function InvoiceForm({ invoice, invoiceCount }: InvoiceFormProps)
                   <Building className="h-5 w-5 text-primary" />
                   <CardTitle className="text-lg">Your Agency Details</CardTitle>
                 </div>
-                <FormDescription>These details will appear on the invoice PDF.</FormDescription>
+                <FormDescription>These details will appear on the invoice PDF. They will be remembered for your next new invoice.</FormDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <FormField control={form.control} name="agencyName" render={({ field }) => (
@@ -416,3 +488,5 @@ export default function InvoiceForm({ invoice, invoiceCount }: InvoiceFormProps)
     </Form>
   );
 }
+
+    
