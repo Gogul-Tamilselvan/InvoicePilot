@@ -2,8 +2,9 @@
 "use client";
 
 import React from 'react';
-import ReactToPrint from 'react-to-print'; // Import the component
+import ReactToPrint from 'react-to-print';
 import { Download } from 'lucide-react';
+import { Button } from '@/components/ui/button'; // Using ShadCN button
 
 interface PrintInvoiceButtonProps {
   componentRef: React.RefObject<HTMLDivElement>;
@@ -11,48 +12,43 @@ interface PrintInvoiceButtonProps {
 }
 
 export default function PrintInvoiceButton({ componentRef, invoiceNumber }: PrintInvoiceButtonProps) {
-  
-  // This function returns the JSX for the button that will trigger the print
-  const triggerButton = () => (
-    <button
-      style={{
-        // Basic, universally compatible styles to minimize potential conflicts
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '10px 15px',
-        fontSize: '14px',
-        fontWeight: '500',
-        color: 'white', // Example text color
-        backgroundColor: 'hsl(var(--primary))', // Using HSL variable for primary color
-        border: 'none',
-        borderRadius: '6px',
-        cursor: 'pointer',
-        gap: '8px', // Space between icon and text
-      }}
-      onMouseOver={(e) => (e.currentTarget.style.backgroundColor = 'hsl(var(--primary) / 0.9)')} // Slightly darken on hover
-      onMouseOut={(e) => (e.currentTarget.style.backgroundColor = 'hsl(var(--primary))')} // Revert on mouse out
-    >
-      <Download style={{ height: '16px', width: '16px' }} />
-      Download / Print PDF
-    </button>
-  );
-
   return (
     <ReactToPrint
-      trigger={triggerButton}
+      trigger={() => (
+        <Button variant="default" size="default" className="bg-accent hover:bg-accent/90 text-accent-foreground">
+          <Download className="mr-2 h-4 w-4" />
+          Download / Print PDF
+        </Button>
+      )}
       content={() => {
-        // Ensure the ref points to an HTMLElement
-        if (componentRef.current && componentRef.current instanceof HTMLElement) {
-          return componentRef.current;
+        const elementToPrint = componentRef.current;
+        if (!elementToPrint) {
+          console.error("ReactToPrint: componentRef.current is null when trying to get content.");
+          // It's good practice to give user feedback if printing cannot proceed.
+          // For example, you could use a toast notification here.
+          alert("Error: Could not find the content to print. Please try again.");
+          return null;
         }
-        console.error("ReactToPrint: componentRef.current is not a valid HTMLElement or is null when trying to print.");
-        // Returning null should be handled gracefully by react-to-print.
-        // If the error persists, this part might also need debugging.
-        return null;
+        console.log("ReactToPrint: Successfully got componentRef.current for content.", elementToPrint);
+        return elementToPrint;
       }}
       documentTitle={`Invoice-${invoiceNumber}`}
-      removeAfterPrint // This is true by default, ensures the print iframe is removed
+      onBeforeGetContent={() => {
+        console.log("ReactToPrint: onBeforeGetContent called.");
+        // You can return a Promise here if you need to do async work
+        // before the content is copied for printing.
+        return Promise.resolve();
+      }}
+      onBeforePrint={() => {
+        console.log("ReactToPrint: onBeforePrint called. This is right before the print dialog opens.");
+      }}
+      onAfterPrint={() => {
+        console.log("ReactToPrint: onAfterPrint called. This is after the print dialog is closed.");
+      }}
+      removeAfterPrint // Default is true, generally recommended
+      // You might try `copyStyles={false}` if you suspect style conflicts,
+      // but this usually means you need to ensure all styles are self-contained or globally available.
+      // copyStyles={true} // Default is true
     />
   );
 }
